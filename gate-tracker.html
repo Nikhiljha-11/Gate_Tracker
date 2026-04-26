@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GATE CS Tracker 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0f10;
+  --surface:#17171a;
+  --surface2:#1e1e23;
+  --border:#2a2a32;
+  --border2:#3a3a45;
+  --accent:#a78bfa;
+  --accent2:#7c3aed;
+  --accent-dim:#2d1f5e;
+  --text:#f0f0f4;
+  --muted:#888898;
+  --muted2:#555568;
+  --green:#4ade80;
+  --green-dim:#14532d;
+  --amber:#fbbf24;
+  --amber-dim:#451a03;
+  --blue:#60a5fa;
+  --blue-dim:#1e3a5f;
+  --pink:#f472b6;
+  --font-head:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --radius:10px;
+  --radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh}
+
+/* LOGIN */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);flex-direction:column;gap:2rem}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:360px;text-align:center}
+.login-logo{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:2rem}
+.login-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-body);font-size:14px;padding:0.65rem 1rem;outline:none;transition:border .2s;margin-bottom:1rem}
+.login-input:focus{border-color:var(--accent)}
+.login-btn{width:100%;background:var(--accent2);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-head);font-size:14px;font-weight:600;padding:0.7rem;cursor:pointer;transition:background .2s}
+.login-btn:hover{background:var(--accent)}
+.login-note{font-size:12px;color:var(--muted2);margin-top:1rem}
+.friends-list{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:0.5rem}
+.friend-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s}
+.friend-chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* LAYOUT */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:52px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.logo{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--accent)}
+.edition{font-size:11px;color:var(--muted2);font-family:var(--font-mono)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px 4px 6px;font-size:13px;cursor:pointer}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-family:var(--font-head)}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:var(--radius-sm);padding:4px 10px;font-size:12px;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--border2);color:var(--text)}
+
+.body{display:flex;flex:1;overflow:hidden;height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+.sidebar{width:210px;min-width:210px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:1rem 0}
+.sidebar-section{font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:.1em;padding:0 1rem;margin:1rem 0 0.35rem;font-family:var(--font-mono)}
+.sidebar-item{display:flex;align-items:center;justify-content:space-between;padding:0.45rem 1rem;cursor:pointer;border-left:2px solid transparent;transition:all .15s;color:var(--muted)}
+.sidebar-item:hover{background:var(--surface2);color:var(--text)}
+.sidebar-item.active{color:var(--text);background:var(--surface2);border-left-color:var(--accent)}
+.sidebar-item span{font-size:12px}
+.sidebar-pct{font-size:10px;font-family:var(--font-mono);color:var(--muted2)}
+.sidebar-item.active .sidebar-pct{color:var(--accent)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:1.5rem;background:var(--bg)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem}
+.stat-label{font-size:10px;color:var(--muted2);letter-spacing:.06em;font-family:var(--font-mono);margin-bottom:6px}
+.stat-num{font-size:24px;font-weight:700;font-family:var(--font-head);color:var(--text)}
+.stat-num span{font-size:13px;color:var(--muted2);font-weight:400}
+.stat-bar{height:3px;border-radius:2px;background:var(--surface2);margin-top:8px}
+.stat-bar-fill{height:3px;border-radius:2px;transition:width .4s}
+
+.subject-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.subject-title{font-family:var(--font-head);font-size:20px;font-weight:700}
+.subject-meta{font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+.progress-wrap{height:4px;background:var(--surface2);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s}
+
+.col-headers{display:grid;grid-template-columns:1fr 72px 72px 72px 72px 36px;font-size:10px;color:var(--muted2);font-family:var(--font-mono);letter-spacing:.06em;padding:0.35rem 0.5rem;border-bottom:1px solid var(--border)}
+.col-headers span{text-align:center}
+.col-headers span:first-child{text-align:left}
+
+.section-label{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--accent);font-family:var(--font-mono);padding:0.75rem 0.5rem 0.3rem;margin-top:0.5rem}
+.topic-row{display:grid;grid-template-columns:1fr 72px 72px 72px 72px 36px;align-items:center;padding:0.45rem 0.5rem;border-bottom:1px solid var(--border);transition:background .15s}
+.topic-row:hover{background:var(--surface)}
+.topic-name{font-size:13px;color:var(--text)}
+.topic-row.is-done .topic-name{color:var(--muted2);text-decoration:line-through}
+.col-cell{display:flex;justify-content:center}
+.cb{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:3px;cursor:pointer;appearance:none;background:transparent;flex-shrink:0;position:relative;transition:all .15s}
+.cb:hover{border-color:var(--accent)}
+.cb.notes-cb:checked{background:#1e3a5f;border-color:#60a5fa}
+.cb.prac-cb:checked{background:var(--green-dim);border-color:var(--green)}
+.cb.rev-cb:checked{background:var(--amber-dim);border-color:var(--amber)}
+.cb.done-cb:checked{background:var(--accent-dim);border-color:var(--accent)}
+.cb:checked::after{content:'';position:absolute;left:4px;top:1.5px;width:5px;height:9px;border:1.5px solid #fff;border-top:none;border-left:none;transform:rotate(45deg)}
+.note-btn{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:none;color:var(--muted2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.note-btn:hover{border-color:var(--accent);color:var(--accent)}
+.note-btn.has-note{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* NOTES PANEL */
+.notes-panel{width:320px;min-width:320px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.notes-panel.hidden{display:none}
+.notes-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notes-header-title{font-family:var(--font-head);font-size:14px;font-weight:600}
+.notes-topic-name{font-size:11px;color:var(--accent);font-family:var(--font-mono);margin-top:2px}
+.close-notes{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 6px;border-radius:4px}
+.close-notes:hover{color:var(--text)}
+.notes-body{flex:1;padding:1rem 1.25rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.75rem}
+.notes-textarea{width:100%;flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:0.75rem;resize:none;outline:none;line-height:1.6;min-height:200px;transition:border .2s}
+.notes-textarea:focus{border-color:var(--accent)}
+.notes-meta{font-size:11px;color:var(--muted2);font-family:var(--font-mono)}
+.notes-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.5rem}
+.tag{padding:3px 10px;border-radius:12px;font-size:11px;font-family:var(--font-mono);border:1px solid;cursor:pointer;transition:all .2s}
+.tag.imp{background:rgba(248,113,113,.1);border-color:#f87171;color:#f87171}
+.tag.imp.active{background:rgba(248,113,113,.25)}
+.tag.doubt{background:rgba(251,191,36,.1);border-color:var(--amber);color:var(--amber)}
+.tag.doubt.active{background:rgba(251,191,36,.25)}
+.tag.formula{background:rgba(96,165,250,.1);border-color:var(--blue);color:var(--blue)}
+.tag.formula.active{background:rgba(96,165,250,.25)}
+.save-btn{background:var(--accent2);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.55rem 1rem;font-family:var(--font-head);font-weight:600;font-size:13px;cursor:pointer;transition:background .2s;width:100%}
+.save-btn:hover{background:var(--accent)}
+.saved-flash{font-size:11px;color:var(--green);font-family:var(--font-mono);text-align:center;height:16px;transition:opacity .3s}
+
+/* LEADERBOARD strip */
+.lb-strip{background:var(--surface);border-bottom:1px solid var(--border);padding:0.5rem 1.5rem;display:flex;align-items:center;gap:1rem;overflow-x:auto}
+.lb-label{font-size:10px;color:var(--muted2);font-family:var(--font-mono);white-space:nowrap}
+.lb-item{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.lb-avatar{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+.lb-name{font-size:12px;color:var(--text)}
+.lb-pct{font-size:11px;color:var(--accent);font-family:var(--font-mono)}
+.lb-rank{font-size:10px;color:var(--muted2);font-family:var(--font-mono);margin-right:2px}
+
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .notes-panel{position:fixed;right:0;top:52px;bottom:0;z-index:200;box-shadow:-4px 0 20px rgba(0,0,0,.5)}
+  .sidebar{width:170px;min-width:170px}
+}
+@media(max-width:600px){
+  .sidebar{display:none}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">GATE Tracker</div>
+    <div class="login-sub">2026 Edition · CS & DA</div>
+    <input class="login-input" id="nameInput" type="text" placeholder="Enter your name to start..." maxlength="20" autofocus/>
+    <button class="login-btn" onclick="doLogin()">Start Tracking →</button>
+    <div class="login-note">No account needed. Your data saves in this browser.</div>
+    <div id="friendsList" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">GATE Tracker</div>
+      <div class="edition">2026 · CS</div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill" id="userPill">
+        <div class="avatar" id="avatarEl"></div>
+        <span id="usernameEl"></span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Switch User</button>
+    </div>
+  </div>
+
+  <div class="lb-strip" id="lbStrip">
+    <div class="lb-label">FRIENDS PROGRESS ▸</div>
+    <div id="lbItems"></div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="mainArea">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="subject-header">
+        <div>
+          <div class="subject-title" id="subjectTitle"></div>
+          <div class="subject-meta" id="subjectMeta"></div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="col-headers">
+        <span>Topic</span>
+        <span>Notes</span>
+        <span>Practice</span>
+        <span>Revised</span>
+        <span>Done</span>
+        <span>📝</span>
+      </div>
+      <div id="topicList"></div>
+    </div>
+    <div class="notes-panel hidden" id="notesPanel">
+      <div class="notes-header">
+        <div>
+          <div class="notes-header-title">Topic Notes</div>
+          <div class="notes-topic-name" id="notesTopic">—</div>
+        </div>
+        <button class="close-notes" onclick="closeNotes()">✕</button>
+      </div>
+      <div class="notes-body">
+        <div class="notes-meta" id="notesOwner"></div>
+        <div class="notes-tags">
+          <span class="tag imp" onclick="toggleTag('imp')" id="tag-imp">⚠ Important</span>
+          <span class="tag doubt" onclick="toggleTag('doubt')" id="tag-doubt">? Doubt</span>
+          <span class="tag formula" onclick="toggleTag('formula')" id="tag-formula">∑ Formula</span>
+        </div>
+        <textarea class="notes-textarea" id="notesArea" placeholder="Write your notes, formulas, or doubts here..." rows="12"></textarea>
+        <button class="save-btn" onclick="saveNote()">Save Note</button>
+        <div class="saved-flash" id="savedFlash"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#7c3aed','#0369a1','#047857','#b45309','#be123c','#0e7490','#4338ca','#c2410c'];
+const DATA = {
+  "Engineering Mathematics":{
+    "Discrete Mathematics":["Propositional and first-order logic","Sets, relations, and functions","Partial orders and lattices","Monoids and Groups","Graph connectivity and matching","Graph coloring","Combinatorics: counting and recurrence","Generating functions"],
+    "Linear Algebra":["Matrices, determinants, rank","System of linear equations","Eigenvalues and eigenvectors","LU decomposition"],
+    "Calculus":["Limits, continuity, differentiability","Maxima and minima","Integration","Sequences and series","Fourier series"],
+    "Probability & Statistics":["Random variables","Probability distributions","Mean, median, mode, variance","Conditional probability, Bayes theorem"]
+  },
+  "Digital Logic":{
+    "Boolean Operations":["Boolean operations","Boolean identities","Boolean functions"],
+    "Logic Gates":["Basic gates (AND, OR, NOT)","Universal gates (NAND, NOR)","XOR and XNOR gates"],
+    "Combinational Circuits":["Multiplexers and demultiplexers","Encoders and decoders","Adders and subtractors","Comparators"],
+    "Sequential Circuits":["Latches and flip-flops","Counters","Registers","State machines"],
+    "Minimization":["Boolean algebra simplification","Karnaugh maps","Quine-McCluskey method"],
+    "Number Representations":["Binary, octal, and hexadecimal","Two's complement representation","BCD and Gray codes"],
+    "Computer Arithmetic":["Fixed-point arithmetic","Floating-point arithmetic","Overflow and underflow"]
+  },
+  "Computer Organization":{
+    "Machine Instructions":["Instruction types","Addressing modes","Instruction set architecture"],
+    "ALU and Data-Path":["Arithmetic and logic operations","Data-path design","Control signals"],
+    "Control Unit":["Hardwired control","Micro-programmed control","Control signal generation"],
+    "Instruction Pipelining":["Pipeline stages","Pipeline hazards (data, control, structural)","Hazard resolution"],
+    "Memory Hierarchy":["Cache memory (direct-mapped, associative, set-associative)","Cache replacement policies","Main memory organization","Virtual memory","Secondary storage"],
+    "I/O Organization":["I/O interface design","Interrupt-driven I/O","DMA (direct memory access)","I/O protocols"]
+  },
+  "Programming & DS":{
+    "C Programming":["Variables and data types","Control flow (loops, conditionals)","Functions and recursion","Arrays and strings","Pointers and memory management","Structures and unions"],
+    "Stacks":["Stack operations (push, pop, peek)","Applications (expression evaluation, backtracking)","Stack implementation"],
+    "Queues":["Queue operations (enqueue, dequeue)","Circular queues","Priority queues","Queue applications"],
+    "Linked Lists":["Singly linked lists","Doubly linked lists","Circular linked lists","Linked list operations"],
+    "Trees":["Tree traversals (inorder, preorder, postorder)","Tree properties","Tree applications"],
+    "Binary Search Trees":["BST operations (search, insert, delete)","BST balancing","AVL trees"],
+    "Binary Heaps":["Min heaps and max heaps","Heap operations","Heap sort"],
+    "Graphs":["Graph representations (adjacency list, matrix)","Graph properties","Graph applications"]
+  },
+  "Algorithms":{
+    "Searching":["Linear search","Binary search","Hashing and hash functions","Hash table operations"],
+    "Sorting":["Bubble sort","Selection sort","Insertion sort","Merge sort","Quick sort","Heap sort","Counting sort","Radix sort"],
+    "Complexity Analysis":["Big-O notation","Time and space complexity","Worst, best, and average cases"],
+    "Greedy Algorithms":["Greedy choice property","Optimal substructure","Activity selection","Huffman coding"],
+    "Dynamic Programming":["Overlapping subproblems","Memoization","Tabulation","Classic DP problems"],
+    "Divide and Conquer":["Merge sort","Quick sort","Strassen's matrix multiplication"],
+    "Graph Algorithms":["DFS and BFS","Minimum spanning tree (Kruskal's, Prim's)","Shortest path (Dijkstra's, Bellman-Ford, Floyd-Warshall)"]
+  },
+  "Theory of Computation":{
+    "Finite Automata":["DFA (deterministic finite automata)","NFA (non-deterministic finite automata)","DFA to NFA conversion","Minimization of automata"],
+    "Regular Expressions":["Regular expression syntax","Pattern matching","Regular languages","Regular language properties"],
+    "Context-Free Grammars":["CFG definition and derivations","Parse trees","Ambiguous grammars","Chomsky normal form"],
+    "Push-Down Automata":["PDA definition","Deterministic and non-deterministic PDA","Acceptance by final state and empty stack"],
+    "Languages and Pumping Lemma":["Regular language properties","Context-free language properties","Pumping lemma for regular languages","Pumping lemma for CFLs"],
+    "Turing Machines":["TM definition","Deterministic and non-deterministic TM","TM extensions","Turing completeness"],
+    "Undecidability":["Decidable languages","Undecidable problems","Halting problem","Reduction"]
+  },
+  "Compiler Design":{
+    "Lexical Analysis":["Lexeme and token","Lexical analyzer design","Regular expressions for tokens","DFA for lexical analysis"],
+    "Parsing":["Top-down parsing (recursive descent, LL parsing)","Bottom-up parsing (LR, SLR, CLR)","Parsing tables"],
+    "Syntax-Directed Translation":["SDT rules","Synthesized and inherited attributes","Semantic actions"],
+    "Runtime Environments":["Activation records","Symbol tables","Memory allocation"],
+    "Intermediate Code":["Three-address code","P-code","Intermediate representation"],
+    "Code Generation":["Register allocation","Instruction selection","Code optimization"],
+    "Optimization":["Constant propagation","Dead code elimination","Common subexpression elimination","Loop optimizations"],
+    "Data Flow Analysis":["Reaching definitions","Liveness analysis","Available expressions"]
+  },
+  "Operating System":{
+    "Processes and Threads":["Process states and transitions","Process creation and termination","Process scheduling","Threads vs processes","Thread creation and management"],
+    "Concurrency and Synchronization":["Race conditions","Critical sections","Semaphores","Mutexes","Monitors","Condition variables"],
+    "Deadlock":["Deadlock conditions","Deadlock prevention","Deadlock avoidance (Banker's algorithm)","Deadlock detection and recovery"],
+    "CPU Scheduling":["FCFS scheduling","SJF scheduling","Priority scheduling","Round-robin scheduling","Multi-level queues"],
+    "Memory Management":["Logical vs physical address","Paging","Segmentation","Virtual memory","Page replacement algorithms"],
+    "I/O Scheduling":["FCFS disk scheduling","SSTF scheduling","SCAN and C-SCAN algorithms"],
+    "File Systems":["File concepts","Directory structures","File allocation methods","Free space management","File protection"]
+  },
+  "Databases":{
+    "ER Model":["Entity and attributes","Relationships","Cardinality constraints","ER diagram design"],
+    "Relational Model":["Relation and tuple concepts","Relational schema","Relational constraints"],
+    "Relational Algebra":["Basic operations (select, project, union)","Join operations","Aggregation functions","Query optimization"],
+    "Tuple Calculus":["Domain and tuple variables","Quantifiers","Calculus vs algebra"],
+    "SQL":["DDL (CREATE, ALTER, DROP)","DML (INSERT, UPDATE, DELETE, SELECT)","Complex queries and subqueries","Joins and views"],
+    "Integrity Constraints":["Domain constraints","Key constraints","Referential integrity","Check constraints"],
+    "Normal Forms":["Functional dependencies","1NF, 2NF, 3NF","BCNF","Higher normal forms"],
+    "File Organization":["Heap files","Sorted files","Hash files","B-tree and B+ tree files"],
+    "Indexing":["Primary and secondary indexes","Sparse and dense indexes","B-tree and B+ tree indexes","Hash indexes"],
+    "Transactions":["ACID properties","Transaction states","Concurrency control","Locking mechanisms"],
+    "Concurrency Control":["Lost update problem","Dirty read problem","Serializability","Two-phase locking","Timestamp ordering"]
+  },
+  "Computer Networks":{
+    "Network Models":["OSI model layers","TCP/IP model","Protocol layering"],
+    "Application Layer":["HTTP and HTTPS","FTP and SFTP","DNS (domain name system)","Email protocols (SMTP, POP3, IMAP)","Telnet and SSH","DHCP"],
+    "Transport Layer":["TCP (transmission control protocol)","UDP (user datagram protocol)","Connection establishment and termination","Flow control and congestion control","Port numbers"],
+    "Network Layer":["IP addressing (IPv4, IPv6)","Subnetting and CIDR","Routing algorithms (RIP, OSPF, BGP)","ICMP"],
+    "Data Link Layer":["Framing","Error detection and correction","MAC addressing","Switching","VLANs"],
+    "Physical Layer":["Transmission media (copper, fiber, wireless)","Signal encoding","Modulation"],
+    "Network Security":["Encryption basics","Digital signatures","Public key infrastructure","Firewalls and VPNs","Network intrusion detection"]
+  }
+};
+
+const subjects = Object.keys(DATA);
+let currentUser = '', currentSubject = subjects[0], openTopic = null, openTags = [];
+
+function stateKey(user){ return 'gate_state_' + user; }
+function noteKey(user){ return 'gate_notes_' + user; }
+
+function defaultState(){
+  const s={};
+  subjects.forEach(sub=>{
+    s[sub]={};
+    Object.values(DATA[sub]).flat().forEach(t=>{ s[sub][t]={notes:false,practice:false,revised:false,done:false}; });
+  });
+  return s;
+}
+
+function loadState(user){ try{ const r=localStorage.getItem(stateKey(user)); return r?JSON.parse(r):defaultState(); }catch(e){ return defaultState(); } }
+function saveState(){ localStorage.setItem(stateKey(currentUser), JSON.stringify(userState)); }
+function loadNotes(user){ try{ const r=localStorage.getItem(noteKey(user)); return r?JSON.parse(r):{}; }catch(e){ return {}; } }
+function saveNotes(){ localStorage.setItem(noteKey(currentUser), JSON.stringify(userNotes)); }
+
+function getUsers(){ try{ return JSON.parse(localStorage.getItem('gate_users')||'[]'); }catch(e){ return []; } }
+function addUser(name){ const u=getUsers(); if(!u.includes(name)){ u.push(name); localStorage.setItem('gate_users',JSON.stringify(u)); } }
+
+let userState={}, userNotes={};
+
+function totalDone(state){ return subjects.reduce((a,s)=>a+Object.values(state[s]).filter(v=>v.done).length,0); }
+function totalTopics(){ return subjects.reduce((a,s)=>a+Object.values(DATA[s]).flat().length,0); }
+function subDone(sub,state){ return Object.values(state[sub]).filter(v=>v.done).length; }
+function subTotal(sub){ return Object.values(DATA[sub]).flat().length; }
+
+function avatarColor(name){ let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
+function initials(name){ return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+
+function doLogin(){
+  const name = document.getElementById('nameInput').value.trim();
+  if(!name){ document.getElementById('nameInput').focus(); return; }
+  currentUser = name;
+  addUser(name);
+  userState = loadState(name);
+  userNotes = loadNotes(name);
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('usernameEl').textContent = name;
+  document.getElementById('avatarEl').textContent = initials(name);
+  document.getElementById('avatarEl').style.background = avatarColor(name);
+  renderAll();
+}
+document.getElementById('nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+function doLogout(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('nameInput').value='';
+  renderFriendsList();
+}
+
+function renderFriendsList(){
+  const users = getUsers();
+  const el = document.getElementById('friendsList');
+  if(!users.length){ el.innerHTML=''; return; }
+  el.innerHTML = '<div style="font-size:11px;color:var(--muted2);margin-bottom:6px;font-family:var(--font-mono)">Recent users:</div><div class="friends-list">'+
+    users.map(u=>`<span class="friend-chip" onclick="quickLogin('${u}')">${u}</span>`).join('')+'</div>';
+}
+
+function quickLogin(name){
+  document.getElementById('nameInput').value = name;
+  doLogin();
+}
+
+function renderLeaderboard(){
+  const users = getUsers();
+  const el = document.getElementById('lbItems');
+  if(users.length<2){ document.getElementById('lbStrip').style.display='none'; return; }
+  document.getElementById('lbStrip').style.display='flex';
+  const ranked = users.map(u=>({ name:u, pct:Math.round(totalDone(loadState(u))/totalTopics()*100) }))
+    .sort((a,b)=>b.pct-a.pct);
+  el.innerHTML = ranked.map((u,i)=>`
+    <div class="lb-item">
+      <span class="lb-rank">#${i+1}</span>
+      <div class="lb-avatar" style="background:${avatarColor(u.name)}">${initials(u.name)}</div>
+      <span class="lb-name">${u.name}${u.name===currentUser?' (you)':''}</span>
+      <span class="lb-pct">${u.pct}%</span>
+    </div>`).join('');
+}
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = subjects.map(s=>{
+    const pct = Math.round(subDone(s,userState)/subTotal(s)*100);
+    return `<div class="sidebar-item${s===currentSubject?' active':''}" onclick="selectSubject('${s.replace(/'/g,"\\'")}')">
+      <span>${s}</span>
+      <span class="sidebar-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const total=totalTopics(), done=totalDone(userState);
+  const noted=subjects.reduce((a,s)=>a+Object.values(userState[s]).filter(v=>v.notes).length,0);
+  const prac=subjects.reduce((a,s)=>a+Object.values(userState[s]).filter(v=>v.practice).length,0);
+  const rev=subjects.reduce((a,s)=>a+Object.values(userState[s]).filter(v=>v.revised).length,0);
+  const pct=t=>Math.round(t/total*100);
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-label">COMPLETED</div><div class="stat-num">${done} <span>/ ${total}</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${pct(done)}%;background:var(--accent)"></div></div></div>
+    <div class="stat-card"><div class="stat-label">NOTES MADE</div><div class="stat-num">${noted} <span>topics</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${pct(noted)}%;background:var(--blue)"></div></div></div>
+    <div class="stat-card"><div class="stat-label">PRACTICED</div><div class="stat-num">${prac} <span>topics</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${pct(prac)}%;background:var(--green)"></div></div></div>
+    <div class="stat-card"><div class="stat-label">REVISED</div><div class="stat-num">${rev} <span>topics</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${pct(rev)}%;background:var(--amber)"></div></div></div>
+  `;
+}
+
+function renderTopics(){
+  const s=currentSubject;
+  const done=subDone(s,userState), total=subTotal(s);
+  document.getElementById('subjectTitle').textContent=s;
+  document.getElementById('subjectMeta').textContent=`${done} / ${total} topics done · ${Math.round(done/total*100)}%`;
+  document.getElementById('progressFill').style.width=Math.round(done/total*100)+'%';
+  let html='';
+  Object.entries(DATA[s]).forEach(([sec,topics])=>{
+    html+=`<div class="section-label">${sec}</div>`;
+    topics.forEach(t=>{
+      const v=userState[s][t];
+      const noteData=userNotes[s+'::'+t];
+      const hasNote=noteData&&noteData.text&&noteData.text.trim().length>0;
+      html+=`<div class="topic-row${v.done?' is-done':''}">
+        <span class="topic-name">${t}</span>
+        <span class="col-cell"><input type="checkbox" class="cb notes-cb"${v.notes?' checked':''} onchange="toggle('${esc(s)}','${esc(t)}','notes',this)"></span>
+        <span class="col-cell"><input type="checkbox" class="cb prac-cb"${v.practice?' checked':''} onchange="toggle('${esc(s)}','${esc(t)}','practice',this)"></span>
+        <span class="col-cell"><input type="checkbox" class="cb rev-cb"${v.revised?' checked':''} onchange="toggle('${esc(s)}','${esc(t)}','revised',this)"></span>
+        <span class="col-cell"><input type="checkbox" class="cb done-cb"${v.done?' checked':''} onchange="toggle('${esc(s)}','${esc(t)}','done',this)"></span>
+        <span class="col-cell"><button class="note-btn${hasNote?' has-note':''}" onclick="openNotes('${esc(s)}','${esc(t)}')" title="Open notes">✎</button></span>
+      </div>`;
+    });
+  });
+  document.getElementById('topicList').innerHTML=html;
+}
+
+function esc(s){ return s.replace(/'/g,"\\'"); }
+
+function toggle(s,t,field,el){
+  userState[s][t][field]=el.checked;
+  saveState();
+  renderAll();
+}
+
+function selectSubject(s){ currentSubject=s; renderSidebar(); renderTopics(); }
+
+function openNotes(sub,topic){
+  openTopic={sub,topic};
+  const key=sub+'::'+topic;
+  const data=userNotes[key]||{text:'',tags:[]};
+  openTags=[...(data.tags||[])];
+  document.getElementById('notesTopic').textContent=topic;
+  document.getElementById('notesOwner').textContent='Your notes · '+currentUser;
+  document.getElementById('notesArea').value=data.text||'';
+  document.getElementById('savedFlash').textContent='';
+  ['imp','doubt','formula'].forEach(tag=>{
+    document.getElementById('tag-'+tag).classList.toggle('active',openTags.includes(tag));
+  });
+  document.getElementById('notesPanel').classList.remove('hidden');
+}
+
+function closeNotes(){ document.getElementById('notesPanel').classList.add('hidden'); openTopic=null; }
+
+function toggleTag(tag){
+  const i=openTags.indexOf(tag);
+  if(i>-1) openTags.splice(i,1); else openTags.push(tag);
+  document.getElementById('tag-'+tag).classList.toggle('active',openTags.includes(tag));
+}
+
+function saveNote(){
+  if(!openTopic) return;
+  const key=openTopic.sub+'::'+openTopic.topic;
+  userNotes[key]={text:document.getElementById('notesArea').value, tags:[...openTags], saved:new Date().toISOString()};
+  saveNotes();
+  const fl=document.getElementById('savedFlash');
+  fl.textContent='✓ Saved'; fl.style.opacity=1;
+  setTimeout(()=>{ fl.style.opacity=0; },2000);
+  renderTopics();
+}
+
+function renderAll(){
+  renderLeaderboard();
+  renderSidebar();
+  renderStats();
+  renderTopics();
+}
+
+renderFriendsList();
+</script>
+</body>
+</html>
